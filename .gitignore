@@ -1,3 +1,13 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+
+# 超過 GitHub 單檔建議大小，改放在 Release
+Payload/tools.zip
+
+# Python 版
 outputs/
 __pycache__/
 *.pyc

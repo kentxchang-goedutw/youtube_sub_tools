@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>YouTubeSubtitleTool</RootNamespace>
+    <AssemblyName>YouTubeSubtitleTool</AssemblyName>
+    <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>3.0.0</Version>
+    <Product>YouTube字幕下載整合工具</Product>
+    <Authors>阿剛老師</Authors>
+    <Copyright>阿剛老師 CC BY-NC-SA 4.0</Copyright>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app_icon.png" />
+    <Resource Include="Assets\app_icon.ico" />
+    <Resource Include="Fonts\jf-openhuninn-2.1.ttf" />
+    <EmbeddedResource Include="Payload\tools.zip" LogicalName="tools.zip" />
+  </ItemGroup>
+  <!-- 工具包太大，不放在儲存庫，需另外從 Release 下載 -->
+  <Target Name="CheckPayload" BeforeTargets="BeforeBuild" Condition="!Exists('Payload\tools.zip')">
+    <Error Text="找不到 Payload\tools.zip，請先從本專案的 GitHub Releases 下載 tools.zip，放進 Payload 資料夾。" />
+  </Target>
+</Project>

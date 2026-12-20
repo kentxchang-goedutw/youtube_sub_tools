@@ -1,0 +1,120 @@
+<UserControl x:Class="YouTubeSubtitleTool.RecognitionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource Cream}" AutomationProperties.AutomationId="RecognitionView">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource CardBorder}" Padding="14,10" Margin="0,0,0,8">
+            <DockPanel>
+                <Button x:Name="BackButton" Content="← 返回" Background="{StaticResource Lemon}" VerticalAlignment="Top" Margin="0,2,14,0" ToolTip="返回字幕下載（Esc）" Click="Back_Click"/>
+                <StackPanel>
+                    <TextBlock Text="用語音辨識產生字幕" FontSize="17" FontWeight="Bold"/>
+                    <ScrollViewer Focusable="False" MaxHeight="40" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0">
+                        <TextBlock x:Name="StatusText" FontSize="13" TextWrapping="Wrap"/>
+                    </ScrollViewer>
+                    <TextBlock FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="可處理沒有 CC 字幕的 YouTube 影片，也可選擇本機音訊或影片。請先確認模型、語言、裝置與切割粒度；按「開始辨識」後會產生逐字稿與 SRT，完成後可使用「另存 SRT」或「下載逐字稿」取用輸出。"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="42*"/>
+                <ColumnDefinition Width="58*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="16,12">
+                <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <StackPanel x:Name="SettingsPanel">
+                            <TextBlock Text="媒體來源" FontSize="16" Style="{StaticResource FieldLabel}"/>
+                            <Border Background="{StaticResource SkySoft}" CornerRadius="15" Padding="12,10">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button x:Name="ChooseFileButton" DockPanel.Dock="Right" Content="選擇本機檔" Margin="10,0,0,0" VerticalAlignment="Center" Click="ChooseFile_Click"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="SourceTitleText" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock x:Name="FileText" FontSize="12.5" Foreground="{StaticResource Muted}" TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,9,0,0">
+                                        <Button x:Name="UseUrlButton" DockPanel.Dock="Right" Content="使用網址" Margin="8,0,0,0" Background="{StaticResource Pink}" Click="UseUrl_Click"/>
+                                        <TextBox x:Name="UrlBox" Tag="貼上 YouTube 網址作為辨識來源" KeyDown="UrlBox_KeyDown" AutomationProperties.Name="辨識來源網址"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <UniformGrid Columns="2" Margin="-5,9,-5,0">
+                                <StackPanel Margin="5,0,5,7">
+                                    <TextBlock Text="模型" FontSize="13" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="ModelBox" AutomationProperties.Name="模型"/>
+                                </StackPanel>
+                                <StackPanel Margin="5,0,5,7">
+                                    <TextBlock Text="語言" FontSize="13" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="LanguageBox" AutomationProperties.Name="語言"/>
+                                </StackPanel>
+                                <StackPanel Margin="5,0,5,7">
+                                    <TextBlock Text="裝置" FontSize="13" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="DeviceBox" AutomationProperties.Name="裝置" ToolTip="auto：有 NVIDIA 顯示卡就用 GPU；gpu：任何支援 Vulkan 的顯示卡"/>
+                                </StackPanel>
+                                <StackPanel Margin="5,0,5,7">
+                                    <TextBlock Text="精度" FontSize="13" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="PrecisionBox" AutomationProperties.Name="精度" ToolTip="float16 最準；int8、int5 較省記憶體。使用 CPU 時一律採用 int8"/>
+                                </StackPanel>
+                            </UniformGrid>
+
+                            <Border Background="{StaticResource LavenderSoft}" CornerRadius="15" Padding="14,9" Margin="0,2,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="字幕切割粒度" FontSize="13" Style="{StaticResource FieldLabel}" Margin="0,0,0,7"/>
+                                    <UniformGrid Columns="3">
+                                        <RadioButton x:Name="FineRadio" Content="細緻"/>
+                                        <RadioButton x:Name="StandardRadio" Content="標準" IsChecked="True"/>
+                                        <RadioButton x:Name="LooseRadio" Content="寬鬆"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                        <UniformGrid Columns="2" Margin="0,11,0,0">
+                            <Button x:Name="CheckButton" Content="檢查環境" Background="{StaticResource Mint}" Margin="0,0,5,0" Click="Check_Click"/>
+                            <Button x:Name="StartButton" Content="開始辨識" Background="{StaticResource Peach}" Margin="5,0,0,0" Click="Start_Click"/>
+                        </UniformGrid>
+                        <UniformGrid Columns="2" Margin="0,9,0,0">
+                            <Button x:Name="SaveSrtButton" Content="另存 SRT" IsEnabled="False" Background="{StaticResource Pink}" Margin="0,0,5,0" Click="SaveSrt_Click"/>
+                            <Button x:Name="OpenFolderButton" Content="打開輸出資料夾" Margin="5,0,0,0" Click="OpenFolder_Click"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="16,12">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock x:Name="MetaText" DockPanel.Dock="Right" FontSize="13" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <TextBlock Text="辨識輸出" FontSize="16" FontWeight="Bold"/>
+                    </DockPanel>
+                    <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,11,0,0">
+                        <Button x:Name="SaveTranscriptButton" Content="下載逐字稿" IsEnabled="False" Background="{StaticResource Mint}" Margin="0,0,5,0" Click="SaveTranscript_Click"/>
+                        <Button x:Name="ClearOutputButton" Content="清除輸出" Background="{StaticResource Lavender}" Margin="5,0,0,0" Click="ClearOutput_Click"/>
+                    </UniformGrid>
+                    <TabControl x:Name="OutputTabs">
+                        <TabItem Header="逐字稿">
+                            <TextBox x:Name="TranscriptBox" Style="{StaticResource OutputBox}" TextWrapping="Wrap" AutomationProperties.Name="逐字稿內容"/>
+                        </TabItem>
+                        <TabItem Header="SRT">
+                            <TextBox x:Name="SrtBox" Style="{StaticResource OutputBox}" AutomationProperties.Name="SRT 內容"/>
+                        </TabItem>
+                        <TabItem x:Name="EnvironmentTab" Header="環境資訊" Visibility="Collapsed">
+                            <TextBox x:Name="EnvironmentBox" Style="{StaticResource OutputBox}" TextWrapping="Wrap" IsReadOnly="True" AutomationProperties.Name="環境資訊內容"/>
+                        </TabItem>
+                    </TabControl>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

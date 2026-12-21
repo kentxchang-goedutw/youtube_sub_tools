@@ -9,7 +9,7 @@
     <AssemblyName>YouTubeSubtitleTool</AssemblyName>
     <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>3.0.0</Version>
+    <Version>3.1.0</Version>
     <Product>YouTube字幕下載整合工具</Product>
     <Authors>阿剛老師</Authors>
     <Copyright>阿剛老師 CC BY-NC-SA 4.0</Copyright>

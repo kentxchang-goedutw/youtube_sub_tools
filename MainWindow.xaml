@@ -75,11 +75,12 @@
                                     <UniformGrid Columns="2">
                                         <DockPanel Margin="0,0,4,0">
                                             <TextBlock Text="格式" FontSize="13" VerticalAlignment="Center" Margin="2,0,7,0"/>
-                                            <ComboBox x:Name="FormatBox" Background="{StaticResource Mint}" AutomationProperties.Name="格式"/>
+                                            <ComboBox x:Name="FormatBox" Background="{StaticResource Mint}" AutomationProperties.Name="格式" SelectionChanged="Format_Changed"/>
                                         </DockPanel>
                                         <DockPanel Margin="4,0,0,0">
-                                            <TextBlock Text="畫質" FontSize="13" VerticalAlignment="Center" Margin="2,0,7,0"/>
+                                            <TextBlock x:Name="QualityLabel" Text="畫質" FontSize="13" VerticalAlignment="Center" Margin="2,0,7,0"/>
                                             <ComboBox x:Name="QualityBox" Background="{StaticResource Sky}" AutomationProperties.Name="畫質"/>
+                                            <ComboBox x:Name="BitrateBox" Background="{StaticResource Sky}" AutomationProperties.Name="音質" Visibility="Collapsed"/>
                                         </DockPanel>
                                     </UniformGrid>
                                     <Button x:Name="MediaButton" Content="下載影片/音訊" Background="{StaticResource Peach}" Margin="0,9,0,0" Click="Media_Click"/>

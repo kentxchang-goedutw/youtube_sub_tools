@@ -130,18 +130,18 @@ public static class YouTubeService
 
     public static Task<string> DownloadMediaAsync(string url, string outputDir, string format, string quality, Action<string, double?> notify, CancellationToken ct)
     {
+        // 檔名帶畫質或音質，否則換選項重新下載時 yt-dlp 會誤認檔案已存在而略過。
+        var match = Regex.Match(quality, @"\d+");
         if (format == "mp3")
         {
-            notify("正在下載 YouTube 音訊並轉成 MP3。", null);
-            return DownloadAsync(["-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "192K"],
-                outputDir, "", url, "MP3", "YouTube 音訊下載失敗", notify, ct);
+            notify($"正在下載 YouTube 音訊並轉成 MP3，音質：{quality}。", null);
+            return DownloadAsync(["-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", match.Value + "K"],
+                outputDir, $"-{match.Value}kbps", url, "MP3", "YouTube 音訊下載失敗", notify, ct);
         }
 
-        var match = Regex.Match(quality, @"\d+");
         var limit = match.Success ? $"[height<={match.Value}]" : "";
         var selector = $"bv*{limit}[ext=mp4]+ba[ext=m4a]/b{limit}[ext=mp4]/bv*{limit}+ba/b{limit}/b";
         notify($"正在下載 YouTube 影片，畫質：{quality}。", null);
-        // 檔名帶畫質，否則換畫質重新下載時 yt-dlp 會誤認檔案已存在而略過。
         return DownloadAsync(["-f", selector, "--merge-output-format", "mp4", "--remux-video", "mp4"],
             outputDir, "-%(height)sp", url, "MP4", "YouTube 影片下載失敗", notify, ct);
     }

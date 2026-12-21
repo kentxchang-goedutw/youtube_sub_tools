@@ -45,6 +45,8 @@ public partial class MainWindow : Window
         FormatBox.SelectedItem = "mp4";
         QualityBox.ItemsSource = new[] { "最佳", "1080p", "720p", "480p", "360p", "240p", "144p" };
         QualityBox.SelectedItem = "720p";
+        BitrateBox.ItemsSource = new[] { "320 kbps", "256 kbps", "192 kbps", "128 kbps", "96 kbps" };
+        BitrateBox.SelectedItem = "192 kbps";
         OutputDirBox.Text = App.DefaultDownloadDir;
         StatusText.Text = IdleStatus;
         ShowEmpty("尚未讀取字幕。");
@@ -255,10 +257,20 @@ public partial class MainWindow : Window
         finally { DownloadButton.IsEnabled = video is not null && captions.Count > 0; }
     }
 
+    /// <summary>mp4 選畫質，mp3 選音質。</summary>
+    private void Format_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        var audio = (string)FormatBox.SelectedItem == "mp3";
+        QualityLabel.Text = audio ? "音質" : "畫質";
+        QualityBox.Visibility = audio ? Visibility.Collapsed : Visibility.Visible;
+        BitrateBox.Visibility = audio ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private async void Media_Click(object sender, RoutedEventArgs e)
     {
         if (!TryGetUrl(out var url)) return;
         var format = (string)FormatBox.SelectedItem;
+        var quality = (string)(format == "mp3" ? BitrateBox : QualityBox).SelectedItem;
         MediaButton.IsEnabled = false;
         MediaProgress.Value = 0;
         StatusText.Text = $"正在下載 {format.ToUpperInvariant()}，請稍候……";
@@ -270,7 +282,7 @@ public partial class MainWindow : Window
         });
         try
         {
-            var path = await YouTubeService.DownloadMediaAsync(url, OutputDir, format, (string)QualityBox.SelectedItem,
+            var path = await YouTubeService.DownloadMediaAsync(url, OutputDir, format, quality,
                 (message, value) => progress.Report((message, value)), CancellationToken.None);
             MediaProgress.Value = 1;
             StatusText.Text = $"影片/音訊下載完成：\n{path}";
